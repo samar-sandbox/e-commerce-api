@@ -1,11 +1,11 @@
 import { Prop, Schema, SchemaFactory, Virtual } from '@nestjs/mongoose';
-import { AUTH_PROVIDER, USER_GENDER, USER_ROLE } from './user.enum.js';
+import { AUTH_PROVIDER, USER_GENDER, USER_ROLE } from './user.interface.js';
 import type {
   IDefaultVirtuals,
   THydratedDocument,
 } from '../../database/db.interface.js';
 import type { Schema as TSchema, UpdateQuery } from 'mongoose';
-import { SecurityService } from '../../common/services/security.service.js';
+import { CryptoService } from '../../common/security/crypto.service.js';
 
 export interface IUserVirtuals extends IDefaultVirtuals {
   name: string;
@@ -93,7 +93,7 @@ export class User {
   age?: number;
 
   @Prop({ enum: USER_GENDER })
-  gender: USER_GENDER;
+  gender?: USER_GENDER;
 
   @Prop({
     enum: USER_ROLE,
@@ -125,39 +125,36 @@ export class User {
 
 export const userSchema = SchemaFactory.createForClass(User);
 
-export function registerUserHooks(
-  schema: TSchema<User>,
-  securityService: SecurityService,
-) {
-  schema.pre('save', async function () {
+export function registerUserHooks(cryptoService: CryptoService) {
+  userSchema.pre('save', async function () {
     if (this.password && this.isModified('password')) {
-      this.password = await securityService.hash(this.password);
+      this.password = await cryptoService.hash(this.password);
 
       console.log('PRE SAVE: hashed password');
     }
     if (this.phone && this.isModified('phone')) {
-      this.phone = securityService.encrypt(this.phone);
+      this.phone = cryptoService.encrypt(this.phone);
 
       console.log('PRE SAVE: encrypted phone');
     }
   });
 
-  schema.pre(['updateOne', 'findOneAndUpdate'], async function () {
+  userSchema.pre(['updateOne', 'findOneAndUpdate'], async function () {
     const update = this.getUpdate() as UpdateQuery<User>;
 
     if (update.password) {
-      update.password = await securityService.hash(update.password);
+      update.password = await cryptoService.hash(update.password);
 
       console.log('PRE UPDATE: hashed password');
     }
     if (update.phone) {
-      update.phone = securityService.encrypt(update.phone);
+      update.phone = cryptoService.encrypt(update.phone);
 
       console.log('PRE UPDATE: encrypted phone');
     }
   });
 
-  schema.pre(['find', 'findOne', 'countDocuments'], function () {
+  userSchema.pre(['find', 'findOne', 'countDocuments'], function () {
     const options = this.getOptions();
     const query = this.getQuery();
 
@@ -168,7 +165,7 @@ export function registerUserHooks(
     }
   });
 
-  schema.pre(
+  userSchema.pre(
     ['deleteMany', 'deleteOne', 'findOneAndDelete'],
     async function () {
       const options = this.getOptions();
@@ -182,5 +179,5 @@ export function registerUserHooks(
     },
   );
 
-  return schema;
+  return userSchema;
 }

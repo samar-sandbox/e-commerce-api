@@ -1,23 +1,30 @@
 import { Module } from '@nestjs/common';
-import { registerUserHooks, User, userSchema } from './user.schema.js';
+import { registerUserHooks, User } from './user.schema.js';
 import { UserRepository } from './user.repo.js';
 import { MongooseModule } from '@nestjs/mongoose';
-import { SecurityService } from '../../common/services/security.service.js';
-import { CommonModule } from '../../common/common.module.js';
+import { SecurityModule } from '../../common/security/security.module.js';
+import { CryptoService } from '../../common/security/crypto.service.js';
+import { UserService } from './user.service.js';
+import { RedisModule } from '../../common/redis/redis.module.js';
+import { UserController } from './user.controller.js';
+import { JwtModule } from '../../common/jwt/jwt.module.js';
 
 @Module({
   imports: [
     MongooseModule.forFeatureAsync([
       {
         name: User.name,
-        imports: [CommonModule],
-        inject: [SecurityService],
-        useFactory: (securityService: SecurityService) =>
-          registerUserHooks(userSchema, securityService),
+        imports: [SecurityModule],
+        inject: [CryptoService],
+        useFactory: registerUserHooks,
       },
     ]),
+    RedisModule,
+    SecurityModule,
+    JwtModule,
   ],
-  exports: [UserRepository],
-  providers: [UserRepository],
+  providers: [UserRepository, UserService],
+  controllers: [UserController],
+  exports: [UserRepository, UserService],
 })
 export class UserModule {}
