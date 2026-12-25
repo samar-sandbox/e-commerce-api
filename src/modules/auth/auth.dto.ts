@@ -11,8 +11,13 @@ import {
   ValidateIf,
   Matches,
 } from 'class-validator';
-import { AUTH_PROVIDER, USER_GENDER, USER_ROLE } from '../user/user.enum.js';
+import {
+  AUTH_PROVIDER,
+  USER_GENDER,
+  USER_ROLE,
+} from '../user/user.interface.js';
 import { IsMatch } from '../../common/decorators/is-match.decorator.js';
+import { Type } from 'class-transformer';
 
 export class SignupDTO {
   @MinLength(3)
@@ -60,7 +65,8 @@ export class SignupDTO {
   role?: USER_ROLE | undefined;
 
   @IsEnum(USER_GENDER)
-  gender: USER_GENDER;
+  @IsOptional()
+  gender?: USER_GENDER;
 
   @IsString()
   @IsOptional()
@@ -77,4 +83,37 @@ export class LoginDTO {
 
   @IsString()
   password: string;
+}
+
+export class VerifyOTPDTO {
+  @IsEmail()
+  email: string;
+
+  @Matches(/^\d{6}$/, { message: 'Invalid OTP' })
+  @Type(() => String)
+  otp: string;
+}
+
+export class SendOTPDTO {
+  @IsEmail()
+  email: string;
+}
+
+export class ResetPasswordDTO extends VerifyOTPDTO {
+  @IsStrongPassword(
+    { minLength: 6 },
+    {
+      message:
+        'Password must be at least 6 characters long and contain at least one uppercase letter, one lowercase letter, one digit, and one special character',
+    },
+  )
+  password: string;
+
+  @IsMatch('password')
+  confirmPassword: string;
+}
+
+export class GoogleAuthDTO {
+  @IsString()
+  credential: string;
 }
