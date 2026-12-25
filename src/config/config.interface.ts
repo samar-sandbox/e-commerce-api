@@ -1,4 +1,4 @@
-export interface IJwtKeysConfig<T> {
+export interface IJwtKeysConfig<T = string> {
   accessKey?: T;
   refreshKey?: T;
 }
@@ -25,9 +25,9 @@ export interface IConfig {
   redisURL: string;
   port: number;
   encryptionKey?: string;
-  userJwtKeys: IJwtKeysConfig<string>;
-  adminJwtKeys: IJwtKeysConfig<string>;
-  jwtExpiresIn: IJwtKeysConfig<number>;
+  userJwtKeys: IJwtKeysConfig;
+  adminJwtKeys: IJwtKeysConfig;
+  jwtExpiresIn: Required<IJwtKeysConfig<number>>;
   googleClient: IGoogleClientConfig;
   googleMail: IGoogleMailConfig;
   origins: string[];
