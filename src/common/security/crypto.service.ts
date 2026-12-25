@@ -4,7 +4,7 @@ import { Injectable } from '@nestjs/common';
 import { AppConfigService } from '../../config/app-config.service.js';
 
 @Injectable()
-export class SecurityService {
+export class CryptoService {
   private readonly ALGORITHM = 'aes-256-cbc';
   private readonly CIPHER_KEY: Buffer;
 
