@@ -3,6 +3,7 @@ import { HttpException, HttpStatus, ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module.js';
 import { AppConfigService } from './config/app-config.service.js';
 import { ResponseTransformInterceptor } from './common/interceptors/response.interceptor.js';
+import { logger } from './common/middlewares/logger.middleware.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
@@ -12,6 +13,8 @@ async function bootstrap() {
     },
     routeResolutionStrategy: 'specificity',
   });
+
+  app.use(logger);
 
   app.useGlobalPipes(
     new ValidationPipe({
