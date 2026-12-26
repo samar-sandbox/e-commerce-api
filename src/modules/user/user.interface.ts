@@ -19,3 +19,7 @@ export enum AUTH_PROVIDER {
 export interface IUsersRes extends IDataResponse<User[]> {}
 
 export interface IUserRes extends IDataResponse<User> {}
+
+export interface IPresignedUploadRes extends IDataResponse<{
+  url: string;
+}> {}

@@ -8,6 +8,7 @@ import { UserService } from './user.service.js';
 import { RedisModule } from '../../common/redis/redis.module.js';
 import { UserController } from './user.controller.js';
 import { JwtModule } from '../../common/jwt/jwt.module.js';
+import { S3Module } from '../../common/s3/s3.module.js';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { JwtModule } from '../../common/jwt/jwt.module.js';
     RedisModule,
     SecurityModule,
     JwtModule,
+    S3Module,
   ],
   providers: [UserRepository, UserService],
   controllers: [UserController],

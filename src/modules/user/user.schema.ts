@@ -114,7 +114,7 @@ export class User {
   twoStepVerificationEnabled?: boolean;
 
   @Prop()
-  image?: String;
+  image?: string;
 
   @Prop()
   deletedAt?: Date;
